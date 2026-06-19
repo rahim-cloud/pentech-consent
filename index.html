@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pentech M365 Security Audit — Admin Consent</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f3f2f1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #201f1e;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      max-width: 560px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* ── Top colour bar ── */
+    .bar {
+      height: 6px;
+      background: #0078d4;
+    }
+    .bar.success { background: #107c10; }
+    .bar.error   { background: #a4262c; }
+
+    .body {
+      padding: 40px 48px 44px;
+      text-align: center;
+    }
+
+    /* ── Icon circle ── */
+    .icon-wrap {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 36px;
+    }
+    .icon-wrap.success { background: #dff6dd; color: #107c10; }
+    .icon-wrap.error   { background: #fde7e9; color: #a4262c; }
+    .icon-wrap.info    { background: #deecf9; color: #0078d4; }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    h1.success { color: #107c10; }
+    h1.error   { color: #a4262c; }
+    h1.info    { color: #0078d4; }
+
+    .message {
+      font-size: 15px;
+      color: #605e5c;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    /* ── Tenant pill ── */
+    .tenant-box {
+      background: #f3f2f1;
+      border: 1px solid #e1dfdd;
+      border-radius: 4px;
+      padding: 12px 16px;
+      margin-bottom: 28px;
+      text-align: left;
+    }
+    .tenant-box .label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #8a8886;
+      margin-bottom: 4px;
+    }
+    .tenant-box .value {
+      font-size: 13px;
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      color: #201f1e;
+      word-break: break-all;
+    }
+
+    /* ── Error detail box ── */
+    .error-box {
+      background: #fde7e9;
+      border: 1px solid #f1707b;
+      border-radius: 4px;
+      padding: 12px 16px;
+      margin-bottom: 28px;
+      text-align: left;
+    }
+    .error-box .label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #a4262c;
+      margin-bottom: 4px;
+    }
+    .error-box .value {
+      font-size: 13px;
+      color: #201f1e;
+      line-height: 1.5;
+    }
+
+    /* ── Next steps ── */
+    .steps {
+      background: #f3f2f1;
+      border-radius: 4px;
+      padding: 16px 20px;
+      text-align: left;
+      margin-bottom: 0;
+    }
+    .steps .steps-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #8a8886;
+      margin-bottom: 10px;
+    }
+    .steps ol {
+      padding-left: 18px;
+      font-size: 14px;
+      color: #605e5c;
+      line-height: 1.7;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      padding: 16px 48px 20px;
+      border-top: 1px solid #edebe9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .footer .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      background: #0078d4;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #201f1e;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: #8a8886;
+    }
+    .footer .timestamp {
+      font-size: 12px;
+      color: #a19f9d;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* ── Info state (direct browse) ── */
+    .info-list {
+      text-align: left;
+      font-size: 14px;
+      color: #605e5c;
+      line-height: 1.7;
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="bar" id="bar"></div>
+    <div class="body" id="body"></div>
+    <div class="footer">
+      <div class="brand">
+        <div class="brand-logo">P</div>
+        <div>
+          <div class="brand-name">Pentech CDX</div>
+          <div class="brand-sub">M365 Security Audit</div>
+        </div>
+      </div>
+      <div class="timestamp" id="ts"></div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const adminConsent    = params.get('admin_consent');
+    const tenant          = params.get('tenant');
+    const error           = params.get('error');
+    const errorDesc       = params.get('error_description');
+
+    const bar  = document.getElementById('bar');
+    const body = document.getElementById('body');
+    const ts   = document.getElementById('ts');
+
+    // Timestamp
+    ts.textContent = new Date().toLocaleString('en-MY', {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
+    });
+
+    // ── SUCCESS ──────────────────────────────────────────────────
+    if (adminConsent === 'True') {
+      bar.className = 'bar success';
+      body.innerHTML = `
+        <div class="icon-wrap success">✔</div>
+        <h1 class="success">Consent Successfully Granted</h1>
+        <p class="message">
+          The <strong>Pentech M365 Security Audit</strong> application has been
+          authorised in your tenant. The service principal is now registered and
+          permissions have been accepted.
+        </p>
+        ${tenant ? `
+        <div class="tenant-box">
+          <div class="label">Tenant ID</div>
+          <div class="value">${tenant}</div>
+        </div>` : ''}
+        <div class="steps">
+          <div class="steps-title">What happens next</div>
+          <ol>
+            <li>You may safely close this tab.</li>
+            <li>Notify your Pentech consultant that consent has been granted.</li>
+            <li>The consultant will run the security audit and deliver the report.</li>
+          </ol>
+        </div>`;
+
+    // ── ERROR ────────────────────────────────────────────────────
+    } else if (error) {
+      bar.className = 'bar error';
+      const desc = errorDesc
+        ? decodeURIComponent(errorDesc.replace(/\+/g, ' '))
+        : 'An unknown error occurred during the consent process.';
+      body.innerHTML = `
+        <div class="icon-wrap error">✕</div>
+        <h1 class="error">Consent Failed</h1>
+        <p class="message">
+          The admin consent could not be completed. Please review the error
+          below and try again, or contact your Pentech consultant for assistance.
+        </p>
+        <div class="error-box">
+          <div class="label">Error: ${error}</div>
+          <div class="value">${desc}</div>
+        </div>
+        <div class="steps">
+          <div class="steps-title">Common fixes</div>
+          <ol>
+            <li>Ensure you are signed in as a <strong>Global Administrator</strong> of your tenant.</li>
+            <li>Do not use a guest or personal Microsoft account.</li>
+            <li>Ask your Pentech consultant to resend the consent link.</li>
+          </ol>
+        </div>`;
+
+    // ── INFO (direct browse) ─────────────────────────────────────
+    } else {
+      bar.className = 'bar';
+      body.innerHTML = `
+        <div class="icon-wrap info">🔒</div>
+        <h1 class="info">Pentech M365 Security Audit</h1>
+        <p class="message">
+          This page is the OAuth 2.0 redirect destination for the
+          <strong>Pentech M365 Security Audit</strong> tool. It is not intended
+          to be opened directly.
+        </p>
+        <div class="info-list">
+          If you are a client Global Administrator, please use the consent link
+          provided by your Pentech consultant. After approving the permissions,
+          you will be redirected here automatically with a confirmation message.
+        </div>`;
+    }
+  </script>
+</body>
+</html>
